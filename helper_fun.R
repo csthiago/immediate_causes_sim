@@ -343,6 +343,67 @@ prop_ill_region <- function(data) {
   
 }
 
+
+prop_race <- function(data, cause_plot, y_lab) {
+  underlying_prop_race(data,cause =  cause_plot) |>
+    mutate(label_var = if_else(year_death == 2024, race_ethnicity, NA_character_)) |> 
+    ggplot(
+      aes(year_death, prop, color = race_ethnicity, group = race_ethnicity)
+    ) +
+    geom_line(
+      linewidth = 0.5,
+      alpha = 0.8
+    ) +
+    geom_point(
+      size = PT_SIZE,
+      alpha = 0.8
+    ) +
+    geom_point(
+      size = PT_SIZE, stroke = .2, shape = 1, color = "black"
+    ) +
+    scale_color_manual(values = race_colors)+
+    scale_x_continuous(
+      breaks = c(2005, 2009, 2013, 2017, 2021, 2024),
+      limits = c(2005, 2028)
+    ) +
+    scale_y_continuous(
+      labels = percent_format(accuracy = 1),
+      limits = c(0, .6)
+    ) +
+    labs(
+      x = NULL,
+      color = "Region",
+      y =y_lab
+    ) +
+    guides(color = guide_legend(override.aes = list(
+      linetype = 0,
+      size = 2
+    ))) +
+    ggrepel::geom_label_repel(
+      aes(
+        color = race_ethnicity,
+        label = label_var
+      ),
+      size              = 2.5,        # ← smaller text
+      label.padding     = unit(0.1, "lines"),  # ← tighter box
+      label.size        = 0.2,        # ← thinner box border
+      direction         = "y",
+      xlim              = c(2025.1, NA),
+      hjust             = 1,
+      segment.size      = 0.5,
+      segment.alpha     = .5,
+      segment.linetype  = "dotted",
+      min.segment.length = 0,
+      box.padding       = .6,         # ← more separation between labels
+      segment.curvature = -0.1,
+      segment.ncp       = 3,
+      segment.angle     = 20,
+      max.overlaps      = Inf         # ← never drop labels
+    )+
+    theme_paper() +
+    theme(legend.position = "none")
+  
+}
 # Stacks any list of plots, legend only on the last, A/B/C tags.
 stack_panels <- function(plots) {
   n <- length(plots)
@@ -385,6 +446,15 @@ underlying_prop_region <- function(df_filter, cause = "A41") {
               filter(immediate_cause_grouped == cause))
 }
 
+
+underlying_prop_race <- function(df_filter, cause = "A41") {
+  bind_rows(df_filter |>
+              count(year_death, race_ethnicity, immediate_cause_grouped) |>
+              group_by(year_death, race_ethnicity) |>
+              mutate(prop = n / sum(n)) |>
+              ungroup() |>
+              filter(immediate_cause_grouped == cause))
+}
 
 scale_x_year <- function()
   scale_x_continuous(breaks = c(2005, 2008, 2011, 2014, 2017, 2020, 2024), limits = c(2005, 2024))
