@@ -17,7 +17,14 @@ study_years <- 2005:2024
 sepsis_label <- "A41"
 regions_num <- c("1", "2", "3", "4", "5")
 regions_all <- c("0", regions_num)
+region_levels <- c("North", "Northeast", "Southeast", "South", "Central-west")
+region_ord <- c("Brazil", region_levels)
+race_levels <- c("White", "Black", "Mixed", "Yellow", "Indigenous", "Missing")
 
+region_lbl <- c(
+  "0" = "Brazil", "1" = "North", "2" = "Northeast",
+  "3" = "Southeast", "4" = "South", "5" = "Central-west"
+)
 age_levels <- c(
   "0", "1_4", "5_9", "10_14", "15_19", "20_24", "25_29", "30_34",
   "35_39", "40_44", "45_49", "50_54", "55_59", "60_64", "65_69",
